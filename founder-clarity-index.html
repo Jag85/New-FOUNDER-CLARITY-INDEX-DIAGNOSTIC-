@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Founder Clarity Index</title>
+
+  <!-- ================================================
+       FONTS
+       DM Serif Display: editorial headline presence
+       Outfit: clean, modern body text
+  ================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ================================================
+       CSS VARIABLES — edit here to retheme easily
+    ================================================ */
+    :root {
+      --bg:         #F5F4F0;        /* warm off-white background */
+      --surface:    #FFFFFF;        /* card / surface white */
+      --ink:        #0E0E0E;        /* primary text */
+      --ink-muted:  #6A6A6A;        /* secondary / muted text */
+      --border:     #E2E0D9;        /* subtle borders */
+      --accent:     #0E0E0E;        /* CTA button background */
+      --accent-fg:  #FFFFFF;        /* CTA button foreground */
+      --accent-alt: #F0EDE5;        /* soft warm tint for highlights */
+      --danger:     #C0392B;        /* optional warning tones */
+
+      --font-display: 'DM Serif Display', serif;
+      --font-body:    'Outfit', sans-serif;
+
+      --radius:     10px;
+      --radius-lg:  16px;
+      --shadow:     0 2px 18px rgba(0,0,0,0.07);
+      --shadow-md:  0 6px 32px rgba(0,0,0,0.10);
+
+      --max-w: 640px;   /* max content width */
+    }
+
+    /* ================================================
+       RESET & BASE
+    ================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================================================
+       LAYOUT WRAPPER
+    ================================================ */
+    .app-shell {
+      width: 100%;
+      max-width: var(--max-w);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ================================================
+       SCREEN VISIBILITY
+       All screens hidden by default; JS adds .active
+    ================================================ */
+    .screen { display: none; animation: fadeUp 0.35s ease forwards; }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================
+       HEADER BADGE (appears on every screen)
+    ================================================ */
+    .brand-badge {
+      text-align: center;
+      padding: 32px 0 20px;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* ================================================
+       CARD COMPONENT
+    ================================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 36px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+    }
+
+    /* ================================================
+       TYPOGRAPHY HELPERS
+    ================================================ */
+    .display {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .display-sm {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* ================================================
+       BUTTONS
+    ================================================ */
+    .btn {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius);
+      padding: 15px 28px;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      width: 100%;
+      padding: 17px 28px;
+      font-size: 1rem;
+    }
+    .btn-primary:hover  { background: #2a2a2a; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-unlock {
+      background: var(--ink);
+      color: #fff;
+      width: 100%;
+      padding: 17px 28px;
+      font-size: 1rem;
+      border-radius: var(--radius);
+    }
+    .btn-unlock:hover { background: #1c1c1c; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+    .btn-book {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      width: 100%;
+      padding: 15px 28px;
+      font-size: 1rem;
+      border-radius: var(--radius);
+    }
+    .btn-book:hover { background: var(--ink); color: #fff; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      padding: 10px 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 400;
+    }
+    .btn-ghost:hover { color: var(--ink); }
+
+    /* ================================================
+       FORM ELEMENTS
+    ================================================ */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--bg);
+      transition: border-color 0.2s ease;
+      outline: none;
+      appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .form-group input::placeholder { color: #ACACAC; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Custom select arrow */
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%236A6A6A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    /* ================================================
+       PROGRESS BAR
+    ================================================ */
+    .progress-wrap {
+      margin-bottom: 32px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* ================================================
+       QUESTION CARD
+    ================================================ */
+    .question-number {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    /* ================================================
+       ANSWER OPTIONS
+    ================================================ */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.45;
+      width: 100%;
+    }
+
+    .option-btn:hover {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .option-btn.selected {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .option-letter {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      min-width: 20px;
+      height: 20px;
+      border: 1.5px solid currentColor;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      opacity: 0.6;
+    }
+
+    /* ================================================
+       RESULT: SHARED
+    ================================================ */
+    .result-header {
+      text-align: center;
+      padding: 8px 0 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .result-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .result-tag {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 20px;
+    }
+
+    .result-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .result-subline {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    /* ================================================
+       RESULT: SECTIONS
+    ================================================ */
+    .result-section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-body {
+      font-size: 0.95rem;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      gap: 12px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .bullet-list li::before {
+      content: '—';
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ================================================
+       UPGRADE SECTION (free result)
+    ================================================ */
+    .upgrade-section {
+      background: var(--accent-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .upgrade-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .upgrade-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+      color: var(--ink);
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .upgrade-body {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .unlock-bullets {
+      list-style: none;
+      text-align: left;
+      margin: 0 auto 24px;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .unlock-bullets li {
+      font-size: 0.87rem;
+      color: var(--ink);
+      display: flex;
+      gap: 10px;
+      line-height: 1.5;
+    }
+
+    .unlock-bullets li::before {
+      content: '✓';
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ================================================
+       PAID RESULT: COST SECTION
+    ================================================ */
+    .cost-section {
+      background: #FAF9F7;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      margin-bottom: 28px;
+    }
+
+    .cost-section .section-title {
+      border-bottom: none;
+      margin-bottom: 16px;
+    }
+
+    .cost-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .cost-item:last-child { margin-bottom: 0; }
+
+    .cost-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .cost-item strong {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .cost-item p { color: var(--ink-muted); margin: 0; }
+
+    /* ================================================
+       PAID CTA SECTION
+    ================================================ */
+    .cta-section {
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .cta-section .section-title {
+      color: rgba(255,255,255,0.55);
+      border-bottom-color: rgba(255,255,255,0.15);
+    }
+
+    .cta-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 4vw, 1.7rem);
+      color: #fff;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .cta-body {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .cta-section .btn-book {
+      border-color: rgba(255,255,255,0.5);
+      color: #fff;
+      background: transparent;
+    }
+    .cta-section .btn-book:hover {
+      background: #fff;
+      color: var(--ink);
+      border-color: #fff;
+    }
+
+    /* ================================================
+       DIVIDER
+    ================================================ */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    /* ================================================
+       SPACERS
+    ================================================ */
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+    .mt-28 { margin-top: 28px; }
+    .mb-20 { margin-bottom: 20px; }
+    .text-center { text-align: center; }
+    .text-muted { color: var(--ink-muted); }
+
+    /* ================================================
+       INTRO SCREEN SPECIFICS
+    ================================================ */
+    .intro-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .intro-meta {
+      display: flex;
+      gap: 20px;
+      margin: 28px 0 32px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item {
+      flex: 1;
+      text-align: center;
+    }
+
+    .meta-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .intro-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    /* ================================================
+       GREETING
+    ================================================ */
+    .greeting-name {
+      color: var(--ink);
+      font-style: italic;
+    }
+
+    /* ================================================
+       BACK NAV (question screen)
+    ================================================ */
+    .back-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      margin-bottom: 24px;
+      background: none;
+      border: none;
+      font-family: var(--font-body);
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .back-nav:hover { color: var(--ink); }
+
+    /* ================================================
+       SCORE BADGE
+    ================================================ */
+    .score-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 24px;
+    }
+
+    .score-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 28px;
+    }
+
+    .score-num {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* ================================================
+       ERROR STATE
+    ================================================ */
+    .error-msg {
+      font-size: 0.8rem;
+      color: var(--danger);
+      margin-top: 8px;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ================================================
+       FOOTER
+    ================================================ */
+    .app-footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 40px;
+      opacity: 0.6;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       BRAND BADGE — always visible at top
+  ============================================================ -->
+  <div class="brand-badge">Blackline Strategy Partners</div>
+
+  <!-- ============================================================
+       APP SHELL — all screens live inside here
+  ============================================================ -->
+  <div class="app-shell">
+
+
+    <!-- =========================================================
+         SCREEN 1: INTRO / WELCOME
+    ========================================================= -->
+    <div class="screen active" id="screen-intro">
+      <div class="card">
+        <p class="intro-eyebrow">Free Diagnostic Tool</p>
+
+        <h1 class="display">Founder<br /><em>Clarity Index</em></h1>
+
+        <p class="lead">
+          A diagnostic for early-stage founders who need clarity on what to focus on next.
+        </p>
+
+        <div class="intro-meta">
+          <div class="meta-item">
+            <span class="meta-value">10</span>
+            <span class="meta-label">Questions</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-value">~4</span>
+            <span class="meta-label">Minutes</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-value">Free</span>
+            <span class="meta-label">No cost</span>
+          </div>
+        </div>
+
+        <p class="lead" style="margin-bottom:28px;">
+          Answer honestly. There are no right or wrong answers — only the ones that are true for where you are right now.
+        </p>
+
+        <button class="btn btn-primary" onclick="showScreen('screen-intake')">
+          Start Diagnostic →
+        </button>
+
+        <p class="intro-note">Your results will be personalized and private. We don't spam.</p>
+      </div>
+    </div><!-- /screen-intro -->
+
+
+    <!-- =========================================================
+         SCREEN 2: INTAKE / PROFILE
+    ========================================================= -->
+    <div class="screen" id="screen-intake">
+      <div class="card">
+
+        <p class="label">Before we begin</p>
+        <h2 class="display-sm">Tell us a little about you</h2>
+        <p class="lead" style="margin-bottom:28px;">
+          This helps personalize your results.
+        </p>
+
+        <!-- First name + Email -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-fname">First Name *</label>
+            <input type="text" id="input-fname" placeholder="Alex" />
+          </div>
+          <div class="form-group">
+            <label for="input-email">Email Address *</label>
+            <input type="email" id="input-email" placeholder="you@email.com" />
+          </div>
+        </div>
+
+        <!-- Business name -->
+        <div class="form-group">
+          <label for="input-biz">Business / Project Name *</label>
+          <input type="text" id="input-biz" placeholder="e.g. Acme Co., Side Project, TBD" />
+        </div>
+
+        <!-- Revenue stage -->
+        <div class="form-group">
+          <label for="input-stage">Business Stage *</label>
+          <select id="input-stage">
+            <option value="" disabled selected>Select your stage…</option>
+            <option value="idea">Idea stage — not yet launched</option>
+            <option value="pre-revenue">Pre-revenue — launched but no paying customers yet</option>
+            <option value="early">Early revenue — $0–$2K/month</option>
+            <option value="growing">Growing — $2K–$10K/month</option>
+            <option value="established">Established — $10K+/month</option>
+          </select>
+        </div>
+
+        <!-- Business type (optional) -->
+        <div class="form-group">
+          <label for="input-type">Business Type <span class="text-muted" style="font-weight:400;">(optional)</span></label>
+          <select id="input-type">
+            <option value="" disabled selected>Select a category…</option>
+            <option value="service">Service / Consulting / Coaching</option>
+            <option value="saas">Software / SaaS / App</option>
+            <option value="product">Physical Product / E-commerce</option>
+            <option value="content">Content / Creator / Media</option>
+            <option value="agency">Agency / Freelance</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <p id="intake-error" class="error-msg">Please fill in all required fields before continuing.</p>
+
+        <button class="btn btn-primary" onclick="submitIntake()">
+          Continue →
+        </button>
+
+        <div class="mt-12 text-center">
+          <button class="btn btn-ghost" onclick="showScreen('screen-intro')">← Back</button>
+        </div>
+
+      </div>
+    </div><!-- /screen-intake -->
+
+
+    <!-- =========================================================
+         SCREEN 3: DIAGNOSTIC QUESTIONS
+    ========================================================= -->
+    <div class="screen" id="screen-questions">
+      <div class="card">
+
+        <!-- Progress indicator -->
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">Question 1 of 10</span>
+            <span id="progress-pct">10%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- Question body — injected by JS -->
+        <div id="question-container">
+          <p class="question-number" id="q-number"></p>
+          <h3 class="question-text" id="q-text"></h3>
+          <div class="options-list" id="q-options"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div style="display:flex; gap:12px; align-items:center;">
+          <button class="back-nav" id="q-back-btn" onclick="prevQuestion()">
+            ← Back
+          </button>
+          <div style="flex:1;"></div>
+          <button class="btn btn-primary" id="q-next-btn" onclick="nextQuestion()" style="width:auto; padding:14px 28px;">
+            Next →
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /screen-questions -->
+
+
+    <!-- =========================================================
+         SCREEN 4: FREE RESULT
+         Shown immediately after completing the diagnostic
+    ========================================================= -->
+    <div class="screen" id="screen-free-result">
+      <div class="card">
+
+        <!-- Result header -->
+        <div class="result-header">
+          <p class="result-eyebrow">Your Diagnostic Result</p>
+          <div class="score-badge-wrap">
+            <div class="score-badge">
+              <span class="score-num" id="free-score">—</span>
+              <span class="score-label">Clarity Score</span>
+            </div>
+          </div>
+          <div class="result-tag" id="free-result-tag">Clarity Gap</div>
+          <h2 class="result-headline" id="free-result-headline">Your Primary Constraint: Clarity Gap</h2>
+          <p class="result-subline" id="free-result-greeting"></p>
+        </div>
+
+        <!-- What this means -->
+        <div class="result-section">
+          <p class="section-title">What This Means</p>
+          <p class="section-body" id="free-result-meaning"></p>
+        </div>
+
+        <!-- How it shows up -->
+        <div class="result-section">
+          <p class="section-title">How This Tends to Show Up</p>
+          <ul class="bullet-list" id="free-result-bullets"></ul>
+        </div>
+
+        <!-- What to do next (free) -->
+        <div class="result-section">
+          <p class="section-title">What to Do Next</p>
+          <p class="section-body" id="free-result-next"></p>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- UPGRADE SECTION -->
+        <div class="upgrade-section">
+          <p class="upgrade-eyebrow">Full Breakdown Available</p>
+          <h3 class="upgrade-headline">See exactly what this is costing you — and your next best moves</h3>
+          <p class="upgrade-body">
+            The free result names the issue. The full breakdown shows you what it's costing you in time, confidence, and momentum — and gives you a prioritized action plan to break through it.
+          </p>
+
+          <ul class="unlock-bullets">
+            <li>Deep-dive explanation of your specific constraint</li>
+            <li>What This May Be Costing You (time, decisions, progress)</li>
+            <li>Your Next Best Moves — prioritized action steps</li>
+            <li>Strategic session offer with a clear path forward</li>
+          </ul>
+
+          <!-- ⚙️ REPLACE THIS HREF WITH YOUR STRIPE LINK -->
+          <a href="https://example.com/stripe-link-placeholder" class="btn btn-unlock" target="_blank" rel="noopener">
+            Unlock Full Breakdown →
+          </a>
+          <p style="font-size:0.75rem; color:var(--ink-muted); margin-top:12px;">One-time access. Instant delivery.</p>
+        </div>
+
+      </div>
+    </div><!-- /screen-free-result -->
+
+
+    <!-- =========================================================
+         SCREEN 5: PAID RESULT
+         Not auto-unlocked yet — wire up to Stripe webhook or
+         query param later. Access via ?paid=true or direct link.
+         Structure is fully built and ready to go.
+    ========================================================= -->
+    <div class="screen" id="screen-paid-result">
+      <div class="card">
+
+        <!-- Header -->
+        <div class="result-header">
+          <p class="result-eyebrow">Full Strategic Breakdown</p>
+          <div class="score-badge-wrap">
+            <div class="score-badge">
+              <span class="score-num" id="paid-score">—</span>
+              <span class="score-label">Clarity Score</span>
+            </div>
+          </div>
+          <div class="result-tag" id="paid-result-tag">Clarity Gap</div>
+          <h2 class="result-headline" id="paid-result-headline">Your Primary Constraint: Clarity Gap</h2>
+          <p class="result-subline" id="paid-result-greeting"></p>
+        </div>
+
+        <!-- Deeper explanation -->
+        <div class="result-section">
+          <p class="section-title">The Full Picture</p>
+          <p class="section-body" id="paid-result-deep"></p>
+        </div>
+
+        <!-- What this is costing you -->
+        <div class="cost-section" id="paid-cost-section">
+          <p class="section-title">What This May Be Costing You</p>
+          <div id="paid-cost-items"></div>
+        </div>
+
+        <!-- Next best moves -->
+        <div class="result-section">
+          <p class="section-title">Your Next Best Moves</p>
+          <ul class="bullet-list" id="paid-next-moves"></ul>
+        </div>
+
+        <!-- Positioning statement -->
+        <div class="result-section" id="paid-positioning-wrap">
+          <p class="section-title">The Real Problem</p>
+          <p class="section-body" style="font-family: var(--font-display); font-size:1.1rem; line-height:1.5;" id="paid-positioning"></p>
+        </div>
+
+        <!-- CTA to book a strategy session -->
+        <div class="cta-section">
+          <p class="section-title">Ready to Move Forward?</p>
+          <h3 class="cta-headline">Book a Strategy Session</h3>
+          <p class="cta-body">
+            In 60 minutes, we'll map your specific constraint, clarify your next 30-day focus, and build a clear path forward. No fluff. No generic advice.
+          </p>
+
+          <!-- ⚙️ REPLACE THIS HREF WITH YOUR CALENDLY LINK -->
+          <a href="https://calendly.com/YOUR-LINK" class="btn btn-book" target="_blank" rel="noopener">
+            Book Your Strategy Session →
+          </a>
+
+          <p style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:16px;">
+            Limited availability. First-come, first-served.
+          </p>
+        </div>
+
+      </div>
+    </div><!-- /screen-paid-result -->
+
+
+  </div><!-- /app-shell -->
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <div class="app-footer">
+    © 2025 Blackline Strategy Partners · All results are confidential
+  </div>
+
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+
+    /* ============================================================
+       SECTION: QUESTION BANK
+       Each question has:
+         - text: the question string
+         - category: which gap this question scores toward
+         - options: array of { label, score }
+           score: 1 (worst) → 4 (best)
+    ============================================================ */
+    const QUESTIONS = [
+
+      /* ─── Clarity Gap questions ─── */
+      {
+        text: "How clearly can you describe what your business offers in a single sentence?",
+        category: "clarity",
+        options: [
+          { label: "I struggle to explain it consistently — it changes depending on who I'm talking to.", score: 1 },
+          { label: "I have a rough idea but the description feels vague or too broad.", score: 2 },
+          { label: "I can describe it clearly most of the time, but I'm still refining it.", score: 3 },
+          { label: "My offer is sharply defined and I can communicate it confidently every time.", score: 4 }
+        ]
+      },
+      {
+        text: "How well do you know who your ideal customer is — their specific situation, pain, and what they actually need?",
+        category: "clarity",
+        options: [
+          { label: "Not well — I'm still figuring out who I'm really for.", score: 1 },
+          { label: "I have a general sense, but it's still pretty broad.", score: 2 },
+          { label: "I know my customer fairly well, though I'm still validating some details.", score: 3 },
+          { label: "Very well — I can describe my ideal customer in precise detail.", score: 4 }
+        ]
+      },
+      {
+        text: "Right now, do you know what your single most important next step is?",
+        category: "clarity",
+        options: [
+          { label: "No — I have a list of things and can't decide what comes first.", score: 1 },
+          { label: "Kind of — I have a general direction but nothing concrete.", score: 2 },
+          { label: "I have a pretty clear next step, but I'm second-guessing it.", score: 3 },
+          { label: "Yes — my next move is clear and I know why it's the priority.", score: 4 }
+        ]
+      },
+
+      /* ─── Direction Gap questions ─── */
+      {
+        text: "How confident are you in the overall direction your business is heading?",
+        category: "direction",
+        options: [
+          { label: "Not confident at all — I feel like I might be going in the wrong direction.", score: 1 },
+          { label: "I have some doubts and frequently revisit whether I'm on the right path.", score: 2 },
+          { label: "Generally confident, though I still have some lingering uncertainty.", score: 3 },
+          { label: "Very confident — I believe in my direction and rarely second-guess it.", score: 4 }
+        ]
+      },
+      {
+        text: "When you make a business decision, how clear are you on your decision-making criteria?",
+        category: "direction",
+        options: [
+          { label: "Very unclear — decisions feel reactive or based on whatever seems urgent.", score: 1 },
+          { label: "I have some criteria but they're not well-defined or consistently applied.", score: 2 },
+          { label: "I have rough criteria that guide most decisions, though not always.", score: 3 },
+          { label: "I have clear criteria and apply them consistently when making decisions.", score: 4 }
+        ]
+      },
+
+      /* ─── Focus Gap questions ─── */
+      {
+        text: "How many different business ideas, revenue streams, or strategic directions are you actively pursuing right now?",
+        category: "focus",
+        options: [
+          { label: "Four or more — I'm spread across multiple projects with no clear winner.", score: 1 },
+          { label: "Two to three — I'm juggling a few things and struggling to commit to one.", score: 2 },
+          { label: "Two — I have a main thing with one side effort, but it's manageable.", score: 3 },
+          { label: "One — I'm fully committed to a single direction right now.", score: 4 }
+        ]
+      },
+      {
+        text: "How often do you feel pulled in multiple directions at once — like everything feels equally important?",
+        category: "focus",
+        options: [
+          { label: "Almost constantly — I rarely feel a clear sense of what matters most.", score: 1 },
+          { label: "Often — I spend more time deciding what to do than actually doing it.", score: 2 },
+          { label: "Sometimes — there are days of real focus but also days of scattered effort.", score: 3 },
+          { label: "Rarely — I maintain focus and ignore most shiny objects.", score: 4 }
+        ]
+      },
+      {
+        text: "When you sit down to work, how easily can you prioritize what to do first without overthinking it?",
+        category: "focus",
+        options: [
+          { label: "Very difficult — I often spend significant time just deciding what to work on.", score: 1 },
+          { label: "Somewhat difficult — I have a general plan but frequently revisit it.", score: 2 },
+          { label: "Fairly easy — I have a working system, though it's not always clean.", score: 3 },
+          { label: "Easy — I move into execution quickly with little friction.", score: 4 }
+        ]
+      },
+
+      /* ─── Execution Readiness Gap questions ─── */
+      {
+        text: "How ready do you feel to move into focused, sustained execution mode right now?",
+        category: "execution",
+        options: [
+          { label: "Not ready — I feel like I need to figure out more before I can really move.", score: 1 },
+          { label: "Somewhat ready — I can move, but I know some important things are still unclear.", score: 2 },
+          { label: "Mostly ready — I have what I need to move and just need some structure.", score: 3 },
+          { label: "Fully ready — I'm clear on what to do and ready to execute with discipline.", score: 4 }
+        ]
+      },
+      {
+        text: "How often do you revisit or second-guess your overall business strategy?",
+        category: "execution",
+        options: [
+          { label: "Constantly — I've changed my approach multiple times in the last few months.", score: 1 },
+          { label: "Frequently — doubt and reconsideration slow me down regularly.", score: 2 },
+          { label: "Occasionally — I review my strategy periodically but don't get stuck in it.", score: 3 },
+          { label: "Rarely — my strategy is stable and I'm focused on refining execution.", score: 4 }
+        ]
+      }
+
+    ]; /* end QUESTIONS */
+
+
+    /* ============================================================
+       SECTION: RESULT CONTENT LIBRARY
+       Full copy for both free and paid result pages,
+       keyed by result category slug.
+    ============================================================ */
+    const RESULTS = {
+
+      /* ─────────────────────────────────────────────────── */
+      clarity: {
+        tag:      "Clarity Gap",
+        headline: "Your Primary Constraint: Clarity Gap",
+
+        /* FREE RESULT */
+        meaning: `You are not stuck because you lack ambition, skill, or drive. You are stuck because the foundations of your business — your offer, your customer, and your next move — haven't been clearly defined yet. Without that clarity, every action you take requires more energy than it should, and momentum is hard to build.`,
+
+        bullets: [
+          "You find it difficult to explain your offer in a way that consistently resonates with the right people.",
+          "You feel a vague sense of motion but aren't sure if you're moving toward the right goal.",
+          "Decision-making is slow and exhausting because the criteria haven't been set."
+        ],
+
+        next: `Start with offer clarity. Before strategy, before content, before outreach — get precise about what you do, who it's for, and what result it produces. A single focused session to nail this down can unlock weeks of clearer execution.`,
+
+        /* PAID RESULT */
+        deep: `A Clarity Gap is the most common constraint for early-stage founders — and the most misdiagnosed. Most founders experiencing it assume the answer is more research, more networking, more content, or more time. But the real fix is structural: your offer, your customer definition, and your criteria for decision-making need to be made explicit. What lives in your head as "kind of clear" is working against you every single day.`,
+
+        costItems: [
+          { icon: "⏳", title: "Time Waste",     body: "Without a clear offer and customer profile, every hour of content, outreach, or product work is partially wasted. You end up reworking things, repositioning, or abandoning efforts that could have been directional from day one." },
+          { icon: "🧠", title: "Decision Fatigue", body: "When criteria are unclear, every decision becomes a first-principles debate. You burn cognitive energy that should go into execution — and you still aren't sure you made the right call." },
+          { icon: "📉", title: "Slow Progress",  body: "Founders with a Clarity Gap often look busy but feel stuck. The effort is real, but the compounding effect is low. Progress comes in bursts, not in a steady, building momentum." },
+          { icon: "🔀", title: "Scattered Execution", body: "Without clarity, you respond to opportunities based on interest or energy rather than strategic fit. This creates scattered output and makes it hard to build a recognizable brand or repeatable business model." }
+        ],
+
+        moves: [
+          "Write a one-sentence offer statement that names your customer, their specific problem, and the result you produce. Test it on real conversations — not just in your head.",
+          "Define your ideal customer in behavioral terms: what do they believe? What have they already tried? What are they afraid of? Generic demographics won't give you clarity.",
+          "Make a decision filter: a simple 3-question test you apply to every new opportunity. This alone will save hours of deliberation per week.",
+          "Eliminate or pause any project, platform, or initiative that doesn't directly serve your one primary offer right now. Clarity requires subtraction."
+        ],
+
+        positioning: `Most founders at this stage don't need more information or more motivation. They need someone to help them make explicit what's been fuzzy — and build a structure around it that holds up under the pressure of real execution.`
+      },
+      /* ─────────────────────────────────────────────────── */
+
+      direction: {
+        tag:      "Direction Gap",
+        headline: "Your Primary Constraint: Direction Gap",
+
+        meaning: `You are not stuck because you can't execute — you're stuck because you haven't yet committed fully to a direction worth executing on. A Direction Gap isn't about lacking options; it's about not having tested and chosen the path that deserves your full energy right now.`,
+
+        bullets: [
+          "You frequently reconsider whether you're building the right thing or targeting the right market.",
+          "You're prone to pivots or strategy shifts that restart progress rather than build on it.",
+          "You feel a general lack of conviction that makes it hard to sell, market, or pitch with confidence."
+        ],
+
+        next: `Direction comes from making a bet and testing it — not from thinking until you're certain. Identify the single direction with the most evidence behind it and commit to running a focused 60-day test before reconsidering anything else.`,
+
+        deep: `A Direction Gap is different from a Clarity Gap — you may know what you offer, but you're uncertain whether that direction is the right one to pursue long-term. This creates a constant undercurrent of doubt that bleeds into every decision, every pitch, and every moment of hard work. You keep one foot in the exit, just in case. That's not a mindset problem. It's a strategic one.`,
+
+        costItems: [
+          { icon: "🔁", title: "Repeated Restarts", body: "Direction uncertainty leads to frequent pivots that feel progressive but are actually circular. Each reset burns time, budget, and credibility with your early audience." },
+          { icon: "🗣️", title: "Weak Conviction in Sales", body: "Prospects and clients sense uncertainty. When you don't fully believe in the direction, it shows — and it makes closing, pricing confidently, and holding your ground in sales conversations much harder." },
+          { icon: "⚡", title: "Energy Leak",     body: "Strategic doubt is exhausting. A low-grade anxiety about whether you're doing the right thing drains energy that should be going into doing the work." },
+          { icon: "⏱️", title: "Delayed Commitment", body: "The longer you delay committing to a direction, the longer you delay the compounding returns that come from focused, sustained execution in one lane." }
+        ],
+
+        moves: [
+          "List every direction you're considering. Rank them by evidence — not excitement. Which one has the most market signal, even if imperfect?",
+          "Commit to a 60-day execution sprint on your top-ranked direction before reconsidering anything. Clarity often comes from commitment, not from more analysis.",
+          "Define what 'this is working' looks like in concrete, measurable terms so you know when to stay the course versus when to adapt.",
+          "Remove optionality temporarily. Tell yourself — and your calendar — that other directions don't exist for the next 60 days."
+        ],
+
+        positioning: `Most founders at this stage don't need more options. They need a framework for choosing one — and the conviction to follow it through long enough to know if it's working.`
+      },
+      /* ─────────────────────────────────────────────────── */
+
+      focus: {
+        tag:      "Focus Gap",
+        headline: "Your Primary Constraint: Focus Gap",
+
+        meaning: `You are not stuck because you lack ideas or motivation. You are stuck because you're trying to run multiple races at the same time, and that division of attention is quietly preventing you from winning any of them. The Focus Gap is about having more active directions than your current capacity can actually serve.`,
+
+        bullets: [
+          "You feel constantly busy but rarely feel like you've made meaningful progress at the end of the week.",
+          "You have multiple projects, offers, or strategies running in parallel that each deserve more attention than they're getting.",
+          "Prioritization is a daily struggle — everything feels urgent, so nothing gets treated as a true priority."
+        ],
+
+        next: `Audit everything you're actively working on. Identify the single thing with the most momentum and strategic value. Pause or close everything else — even if temporarily. Focused effort on one thing for 60 days will produce more than scattered effort across five for six months.`,
+
+        deep: `Focus isn't about discipline or willpower — it's about structure. When you have multiple active projects, your brain treats all of them as open loops. Open loops consume cognitive bandwidth constantly, even when you're not consciously thinking about them. The result is a chronic feeling of being behind, overwhelmed, and never fully present in any one area of your business.`,
+
+        costItems: [
+          { icon: "🕳️", title: "The Productivity Illusion", body: "High effort with distributed focus produces an illusion of productivity. You're logging hours and making some progress everywhere — but not enough progress anywhere to build real momentum." },
+          { icon: "🧩", title: "Strategic Incoherence", body: "When you're pursuing too many things, it's difficult to build a coherent brand, a repeatable offer, or a reliable customer journey. Everything stays fragmented." },
+          { icon: "😮‍💨", title: "Chronic Overwhelm",   body: "Scattered focus is one of the primary drivers of founder burnout. Not because the work is too hard, but because there's never a feeling of completion or traction." },
+          { icon: "💰", title: "Revenue Dilution",    body: "Your best opportunity for revenue is almost always your most focused one. Spreading effort across multiple potential income streams means none of them get the sustained attention needed to convert consistently." }
+        ],
+
+        moves: [
+          "Do a project audit this week. List everything you're actively working on. Score each one: Which has the most evidence? Which is closest to revenue? Which do you actually want to build?",
+          "Choose one primary focus for the next 60 days and formally pause or park everything else. This is a strategic pause, not abandonment.",
+          "Build a simple weekly priority structure: one main goal per week, three key tasks per day. Protect it ruthlessly.",
+          "Create a 'not now' list for everything you're pausing. This reduces the mental energy spent keeping track of all the things you're not doing."
+        ],
+
+        positioning: `Most founders at this stage don't need more ideas or more motivation. They need someone to help them ruthlessly prioritize — and build the structure that makes focus the default, not the exception.`
+      },
+      /* ─────────────────────────────────────────────────── */
+
+      execution: {
+        tag:      "Execution Readiness Gap",
+        headline: "Your Primary Constraint: Execution Readiness Gap",
+
+        meaning: `You are not stuck because you don't know what to do. You are stuck because something keeps interrupting the transition from knowing to doing — whether that's persistent strategic doubt, a lack of operating structure, or the habit of revisiting decisions that should be made and acted on.`,
+
+        bullets: [
+          "You understand the strategy but struggle to translate it into consistent, daily action.",
+          "You revisit past decisions frequently, which slows forward momentum.",
+          "You feel like you're always preparing to execute rather than actually executing."
+        ],
+
+        next: `Execution readiness is about reducing the gap between decision and action. Start by locking in one decision per area of your business that you're not allowed to revisit for 30 days. Then build a simple daily execution ritual — same time, same format, same priorities — so showing up stops being a decision.`,
+
+        deep: `An Execution Readiness Gap often masks itself as a strategy problem. You might tell yourself you need more information, a better plan, or more certainty before you move. But the real blocker is a pattern of revisiting decisions that have already been made well enough to act on. This pattern is more costly than most founders realize — not because you're being lazy, but because you're constantly paying the startup cost of re-entering a problem instead of building on your previous thinking.`,
+
+        costItems: [
+          { icon: "🔄", title: "Re-Entry Cost",    body: "Every time you revisit a decision already made, you pay a startup cost in time and mental energy. Multiply this by weeks or months and the compounded waste is significant." },
+          { icon: "📅", title: "Delayed Traction",  body: "Traction comes from consistent, compounding execution over time. Every week spent in preparation mode instead of execution mode delays the feedback loops you need to improve and grow." },
+          { icon: "🎯", title: "Confidence Erosion", body: "The longer the gap between decision and action, the more the original conviction fades. Inaction creates self-doubt — which creates more inaction." },
+          { icon: "📊", title: "Sparse Data",        body: "You can't optimize what you haven't started. The founders who improve fastest are not the ones who plan best — they're the ones who get into execution quickly and iterate from real data." }
+        ],
+
+        moves: [
+          "Identify the top three decisions you've been circling. Make a final call on each of them this week — and mark them as closed.",
+          "Build a 30-day execution block: one daily task that advances your primary goal. Show up every day, same time, no exceptions. The ritual is the strategy.",
+          "Create an 'already decided' document. Write down decisions you've made and don't need to revisit. Reference it when the urge to re-litigate shows up.",
+          "Book a strategy session to get outside accountability. Knowing you have a checkpoint in 30 days is one of the most reliable ways to compress the gap between intent and action."
+        ],
+
+        positioning: `Most founders at this stage don't need more motivation. They need a structure that makes execution automatic — and someone in their corner to hold the line when strategic doubt tries to pull them back into planning mode.`
+      }
+
+    }; /* end RESULTS */
+
+
+    /* ============================================================
+       SECTION: APP STATE
+    ============================================================ */
+    let currentQuestion = 0;
+    let answers = new Array(QUESTIONS.length).fill(null); // null = unanswered
+
+
+    /* ============================================================
+       SECTION: SCREEN NAVIGATION
+    ============================================================ */
+    function showScreen(id) {
+      // Hide all screens
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      // Show target screen
+      document.getElementById(id).classList.add('active');
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    /* ============================================================
+       SECTION: INTAKE VALIDATION & STORAGE
+    ============================================================ */
+    function submitIntake() {
+      const fname  = document.getElementById('input-fname').value.trim();
+      const email  = document.getElementById('input-email').value.trim();
+      const biz    = document.getElementById('input-biz').value.trim();
+      const stage  = document.getElementById('input-stage').value;
+      const errEl  = document.getElementById('intake-error');
+
+      // Basic validation
+      if (!fname || !email || !biz || !stage) {
+        errEl.classList.add('visible');
+        return;
+      }
+
+      errEl.classList.remove('visible');
+
+      // Persist to localStorage for result page
+      const intakeData = {
+        firstName:    fname,
+        email:        email,
+        businessName: biz,
+        stage:        stage,
+        bizType:      document.getElementById('input-type').value || 'unspecified'
+      };
+      localStorage.setItem('fci_intake', JSON.stringify(intakeData));
+
+      // Reset question state
+      currentQuestion = 0;
+      answers = new Array(QUESTIONS.length).fill(null);
+
+      // Load first question
+      renderQuestion(0);
+      showScreen('screen-questions');
+    }
+
+
+    /* ============================================================
+       SECTION: QUESTION RENDERING
+    ============================================================ */
+    function renderQuestion(idx) {
+      const q   = QUESTIONS[idx];
+      const total = QUESTIONS.length;
+      const pct   = Math.round(((idx + 1) / total) * 100);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      // Progress bar
+      document.getElementById('progress-label').textContent = `Question ${idx + 1} of ${total}`;
+      document.getElementById('progress-pct').textContent   = `${pct}%`;
+      document.getElementById('progress-fill').style.width  = `${pct}%`;
+
+      // Question metadata
+      document.getElementById('q-number').textContent = `Q${idx + 1} of ${total}`;
+      document.getElementById('q-text').textContent   = q.text;
+
+      // Options
+      const optContainer = document.getElementById('q-options');
+      optContainer.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn' + (answers[idx] === i ? ' selected' : '');
+        btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.label}</span>`;
+        btn.addEventListener('click', () => selectOption(idx, i));
+        optContainer.appendChild(btn);
+      });
+
+      // Back button visibility
+      document.getElementById('q-back-btn').style.visibility = (idx === 0) ? 'hidden' : 'visible';
+
+      // Next button label
+      const nextBtn = document.getElementById('q-next-btn');
+      nextBtn.textContent = (idx === total - 1) ? 'View My Results →' : 'Next →';
+    }
+
+
+    /* ============================================================
+       SECTION: SELECT AN OPTION
+    ============================================================ */
+    function selectOption(qIdx, optIdx) {
+      answers[qIdx] = optIdx;
+      renderQuestion(qIdx); // re-render to show selected state
+    }
+
+
+    /* ============================================================
+       SECTION: QUESTION NAVIGATION
+    ============================================================ */
+    function nextQuestion() {
+      const idx = currentQuestion;
+
+      // Guard: must select an answer
+      if (answers[idx] === null) {
+        // Flash the options container to signal selection required
+        const container = document.getElementById('q-options');
+        container.style.opacity = '0.4';
+        setTimeout(() => container.style.opacity = '1', 300);
+        return;
+      }
+
+      if (idx < QUESTIONS.length - 1) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // All questions answered — calculate and show results
+        buildResults();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion(currentQuestion);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+
+    /* ============================================================
+       SECTION: SCORING ENGINE
+       Tally average scores per category.
+       The category with the LOWEST average score is the primary gap.
+    ============================================================ */
+    function calculateScores() {
+      const cats = { clarity: [], direction: [], focus: [], execution: [] };
+
+      QUESTIONS.forEach((q, i) => {
+        if (answers[i] !== null) {
+          const score = q.options[answers[i]].score;
+          cats[q.category].push(score);
+        }
+      });
+
+      // Compute averages
+      const avgs = {};
+      Object.keys(cats).forEach(cat => {
+        const arr = cats[cat];
+        avgs[cat] = arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 4;
+      });
+
+      // Primary gap = lowest average
+      const primaryGap = Object.keys(avgs).reduce((a, b) => avgs[a] < avgs[b] ? a : b);
+
+      // Overall clarity score: average of all scores, mapped to 0–100
+      const allScores = QUESTIONS.map((q, i) => answers[i] !== null ? q.options[answers[i]].score : 2);
+      const rawAvg    = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+      const clarityScore = Math.round(((rawAvg - 1) / 3) * 100);
+
+      return { primaryGap, clarityScore, avgs };
+    }
+
+
+    /* ============================================================
+       SECTION: BUILD & INJECT RESULTS
+    ============================================================ */
+    function buildResults() {
+      const { primaryGap, clarityScore } = calculateScores();
+      const result = RESULTS[primaryGap];
+
+      // Retrieve intake data
+      const intake = JSON.parse(localStorage.getItem('fci_intake') || '{}');
+      const name   = intake.firstName || 'Founder';
+
+      // Save results to localStorage for reference / webhook use
+      localStorage.setItem('fci_result', JSON.stringify({
+        primaryGap,
+        clarityScore,
+        resultTag:      result.tag,
+        resultHeadline: result.headline,
+        timestamp:      new Date().toISOString(),
+        intake
+      }));
+
+      /* ── Populate FREE result page ── */
+      document.getElementById('free-score').textContent         = clarityScore;
+      document.getElementById('free-result-tag').textContent    = result.tag;
+      document.getElementById('free-result-headline').textContent = result.headline;
+      document.getElementById('free-result-greeting').textContent =
+        `${name}, here's what your diagnostic reveals:`;
+
+      document.getElementById('free-result-meaning').textContent = result.meaning;
+      document.getElementById('free-result-next').textContent    = result.next;
+
+      const freeBullets = document.getElementById('free-result-bullets');
+      freeBullets.innerHTML = '';
+      result.bullets.forEach(b => {
+        const li = document.createElement('li');
+        li.textContent = b;
+        freeBullets.appendChild(li);
+      });
+
+      /* ── Populate PAID result page ── */
+      document.getElementById('paid-score').textContent          = clarityScore;
+      document.getElementById('paid-result-tag').textContent     = result.tag;
+      document.getElementById('paid-result-headline').textContent = result.headline;
+      document.getElementById('paid-result-greeting').textContent =
+        `${name}, here's your full strategic breakdown:`;
+
+      document.getElementById('paid-result-deep').textContent    = result.deep;
+      document.getElementById('paid-positioning').textContent    = result.positioning;
+
+      const costContainer = document.getElementById('paid-cost-items');
+      costContainer.innerHTML = '';
+      result.costItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'cost-item';
+        div.innerHTML = `
+          <span class="cost-icon">${item.icon}</span>
+          <div>
+            <strong>${item.title}</strong>
+            <p>${item.body}</p>
+          </div>
+        `;
+        costContainer.appendChild(div);
+      });
+
+      const movesContainer = document.getElementById('paid-next-moves');
+      movesContainer.innerHTML = '';
+      result.moves.forEach(move => {
+        const li = document.createElement('li');
+        li.textContent = move;
+        movesContainer.appendChild(li);
+      });
+
+      showScreen('screen-free-result');
+    }
+
+
+    /* ============================================================
+       SECTION: PAID RESULT AUTO-UNLOCK
+       To unlock the paid result:
+         Option A: Append ?paid=true to the URL after Stripe payment.
+         Option B: Call unlockPaidResult() from a Stripe webhook callback.
+         Option C: For testing — call unlockPaidResult() in the browser console.
+    ============================================================ */
+    function unlockPaidResult() {
+      showScreen('screen-paid-result');
+    }
+
+    // Check URL for ?paid=true on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('paid') === 'true') {
+        // Attempt to rehydrate results from localStorage
+        const saved = JSON.parse(localStorage.getItem('fci_result') || '{}');
+        const intake = JSON.parse(localStorage.getItem('fci_intake') || '{}');
+
+        if (saved.primaryGap) {
+          // Results already exist — populate paid page from saved data
+          const result = RESULTS[saved.primaryGap];
+          const name   = intake.firstName || 'Founder';
+
+          document.getElementById('paid-score').textContent           = saved.clarityScore;
+          document.getElementById('paid-result-tag').textContent      = result.tag;
+          document.getElementById('paid-result-headline').textContent = result.headline;
+          document.getElementById('paid-result-greeting').textContent = `${name}, here's your full strategic breakdown:`;
+          document.getElementById('paid-result-deep').textContent     = result.deep;
+          document.getElementById('paid-positioning').textContent     = result.positioning;
+
+          const costContainer = document.getElementById('paid-cost-items');
+          costContainer.innerHTML = '';
+          result.costItems.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'cost-item';
+            div.innerHTML = `
+              <span class="cost-icon">${item.icon}</span>
+              <div><strong>${item.title}</strong><p>${item.body}</p></div>
+            `;
+            costContainer.appendChild(div);
+          });
+
+          const movesContainer = document.getElementById('paid-next-moves');
+          movesContainer.innerHTML = '';
+          result.moves.forEach(move => {
+            const li = document.createElement('li');
+            li.textContent = move;
+            movesContainer.appendChild(li);
+          });
+
+          showScreen('screen-paid-result');
+        } else {
+          // No saved results — start fresh
+          showScreen('screen-intro');
+        }
+      }
+    });
+
+  </script>
+
+</body>
+</html>
